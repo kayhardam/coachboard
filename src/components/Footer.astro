@@ -1,7 +1,6 @@
 ---
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { footerOnly } from "../data/nav";
-import { owner, ownerUrl } from "../data/site";
 import { t } from "../i18n/ui";
 import { defaultLocale, locales } from "../i18n/locales";
 
@@ -14,12 +13,9 @@ const { languages: available } = Astro.props;
 const locale = Astro.currentLocale ?? defaultLocale;
 // The header's links (nav) stay out: the header sticks to the top of every page.
 const siteLinks = footerOnly.map((item) => ({
-  href: getRelativeLocaleUrl(locale, item.path) + (item.hash ? `#${item.hash}` : ""),
+  href: getRelativeLocaleUrl(locale, item.path),
   label: t(locale, item.label),
 }));
-
-// "Made by {name}, handball coach": the name becomes the link to the owner's site.
-const [madeBefore, madeAfter] = t(locale, "footer.madeBy").split("{name}");
 
 // The same page in each other language, e.g. /en/privacy/ → /nl/privacy/.
 const prefix = `/${locale}/`;
@@ -65,7 +61,6 @@ const languages = locales.map((code) => ({
     </div>
 
     <div class="bottom">
-      <p>{madeBefore}<a href={ownerUrl}>{owner}</a>{madeAfter}</p>
       <p>© {new Date().getFullYear()} Handball Coachboard</p>
     </div>
   </div>
@@ -92,7 +87,7 @@ const languages = locales.map((code) => ({
     font-weight: 700;
   }
 
-  /* Over, Contact, Privacy and EN NL: one row that wraps. */
+  /* Over, Privacy and EN NL: one row that wraps. */
   .links,
   ul {
     display: flex;
@@ -132,11 +127,6 @@ const languages = locales.map((code) => ({
     padding-top: 8px;
     border-top: 1px solid var(--color-primary-soft);
     font-size: 0.875rem;
-  }
-
-  /* A link inside a sentence: not by colour alone. */
-  .bottom a {
-    text-decoration: underline;
   }
 
   @media (min-width: 560px) {

@@ -12,12 +12,10 @@ const en = {
   "cta.board": "Open the board",
   "nav.privacy": "Privacy",
   "nav.about": "About",
-  "nav.contact": "Contact",
   "nav.howItWorks": "How the board works",
   "footer.tagline":
     "Tactics board for handball coaches.",
   "footer.site": "Site",
-  "footer.madeBy": "Made by {name}, handball coach",
   "footer.language": "Language",
   "home.title": "Handball Coachboard: draw and share handball tactics",
   "home.description":
@@ -296,12 +294,10 @@ const nl: Record<UiKey, string> = {
   "cta.board": "Open het bord",
   "nav.privacy": "Privacy",
   "nav.about": "Over",
-  "nav.contact": "Contact",
   "nav.howItWorks": "Zo werkt het bord",
   "footer.tagline":
     "Tactiekbord voor handbaltrainers.",
   "footer.site": "Site",
-  "footer.madeBy": "Gemaakt door {name}, handbaltrainer",
   "footer.language": "Taal",
   "home.title": "Handball Coachboard: handbaltactieken tekenen en delen",
   "home.description":
