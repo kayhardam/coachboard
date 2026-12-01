@@ -13,7 +13,7 @@ const { languages: available } = Astro.props;
 const locale = Astro.currentLocale ?? defaultLocale;
 // The header's links (nav) stay out: the header sticks to the top of every page.
 const siteLinks = footerOnly.map((item) => ({
-  href: getRelativeLocaleUrl(locale, item.path) + (item.hash ? `#${item.hash}` : ""),
+  href: getRelativeLocaleUrl(locale, item.path),
   label: t(locale, item.label),
 }));
 
@@ -87,7 +87,7 @@ const languages = locales.map((code) => ({
     font-weight: 700;
   }
 
-  /* Over, Contact, Privacy and EN NL: one row that wraps. */
+  /* Over, Privacy and EN NL: one row that wraps. */
   .links,
   ul {
     display: flex;

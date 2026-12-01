@@ -12,7 +12,6 @@ const en = {
   "cta.board": "Open the board",
   "nav.privacy": "Privacy",
   "nav.about": "About",
-  "nav.contact": "Contact",
   "nav.howItWorks": "How the board works",
   "footer.tagline":
     "Tactics board for handball coaches.",
@@ -295,7 +294,6 @@ const nl: Record<UiKey, string> = {
   "cta.board": "Open het bord",
   "nav.privacy": "Privacy",
   "nav.about": "Over",
-  "nav.contact": "Contact",
   "nav.howItWorks": "Zo werkt het bord",
   "footer.tagline":
     "Tactiekbord voor handbaltrainers.",
