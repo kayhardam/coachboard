@@ -15,8 +15,7 @@
     "verify": "npm run check && npm run test && npm run build && node scripts/check-links.mjs && node scripts/check-budget.mjs",
     "budget": "node scripts/check-budget.mjs",
     "e2e": "playwright test",
-    "import-link": "node scripts/import-link.mjs",
-    "screenshots": "node scripts/screenshots.mjs"
+    "import-link": "node scripts/import-link.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.5",

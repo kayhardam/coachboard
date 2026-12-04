@@ -12,7 +12,6 @@ const en = {
   "cta.board": "Open the board",
   "nav.privacy": "Privacy",
   "nav.about": "About",
-  "nav.howItWorks": "How the board works",
   "footer.tagline":
     "Tactics board for handball coaches.",
   "footer.site": "Site",
@@ -39,7 +38,6 @@ const en = {
   "home.allTactics": "All tactics",
   "home.ctaTitle": "Draw your first play.",
   "home.ctaBody": "Open the board in your browser. No account needed.",
-  "home.allFeatures": "Everything the board can do",
   "privacy.title": "Privacy | Handball Coachboard",
   "privacy.description":
     "Handball Coachboard sets no cookies and has no accounts. Read what happens to your drawing and what Cloudflare sees.",
@@ -48,12 +46,6 @@ const en = {
   "about.description":
     "Handball Coachboard is a tactics board for handball coaches, made by a handball coach. What it does, and how to get in touch.",
   "about.heading": "About Handball Coachboard",
-  "howItWorks.title": "How the handball tactics board works | Handball Coachboard",
-  "howItWorks.description":
-    "How the online tactics board for handball works: pick a lineup, draw in steps and share the board with your team. No account or app needed.",
-  "howItWorks.heading": "How the board works",
-  "howItWorks.lead":
-    "An online tactics board for handball, on your phone or laptop. This is what the board can do, in the order you use it.",
   "category.attack.label": "Attack",
   "category.attack.desc": "Fast break, second wave",
   "category.attack.intro":
@@ -165,14 +157,12 @@ const en = {
   "board.menu.share": "Share",
   "board.menu.thisBoard": "This board",
   "board.menu.library": "Library",
-  "board.menu.help": "Help",
   "board.undo": "Undo",
   "board.delete": "Delete",
   "board.more": "More",
   "board.editTitle": "Edit title",
   "board.addTitle": "Add title",
   "board.clearArrows": "Clear arrows and ball",
-  "board.resetLineup": "Default lineup",
   "board.emptyCourt": "Empty court",
   "board.fullCourt": "Full court",
   "board.halfCourt": "Half court",
@@ -196,22 +186,9 @@ const en = {
   "board.moreForUntitled": "More for this board",
   "board.duplicate": "Duplicate",
   "board.copySuffix": " (copy)",
-  "board.copySuffixN": " (copy {n})",
   "board.save": "Save to My boards",
   "board.saved": "Saved to My boards.",
-  "board.toFolder": "Add to {folder}",
-  "board.savedIn": "Saved to {folder}.",
-  "board.moveUp": "Move up",
-  "board.moveDown": "Move down",
-  "board.shareFolder": "Share folder",
-  "board.linksCopied": "Links copied.",
-  "board.duplicateFolder": "Duplicate folder",
   "board.deleted": "Board deleted.",
-  "board.folder": "Folder",
-  "board.noFolder": "No folder",
-  "board.newFolder": "New folder",
-  "board.folderName": "Folder name",
-  "board.renameFolder": "Rename folder",
   "board.exportAll": "Export all boards",
   "board.exportHint": "Your boards are only on this device. Export them now and then as a backup.",
   "board.exportFile": "coachboard-boards-{date}.json",
@@ -227,8 +204,6 @@ const en = {
   "board.linksKnown": "These boards are already here.",
   "board.linksNoneNew": "No new boards. Not every link worked.",
   "board.linksSomeBroken": "Not every link worked.",
-  "board.addedToFolderOne": "1 board added to the folder {folder}.",
-  "board.addedToFolder": "{count} boards added to the folder {folder}.",
   "board.homeScreenTip":
     "Safari can clear your boards if you don't open this site for a week. Put Coachboard on your home screen. Take your boards with you: export them here and import them in the app.",
   "board.macSafariTip": "Safari can clear your boards if you don't open this site for a week.",
@@ -259,8 +234,7 @@ const en = {
 
 export type UiKey = keyof typeof en;
 /** The board page's own texts: the page shows them, the editor doesn't, so they stay out of its prop. */
-// board.menu.help: the heading of More's last group while the library is out of sight, passed as board.menu.library (BoardPage.astro).
-const pageKeys = ["board.title", "board.description", "board.heading", "board.noscript", "board.menu.help"] as const;
+const pageKeys = ["board.title", "board.description", "board.heading", "board.noscript"] as const;
 export type BoardKey = Exclude<Extract<UiKey, `board.${string}`>, (typeof pageKeys)[number]>;
 export type BoardStrings = Record<BoardKey, string>;
 
@@ -294,7 +268,6 @@ const nl: Record<UiKey, string> = {
   "cta.board": "Open het bord",
   "nav.privacy": "Privacy",
   "nav.about": "Over",
-  "nav.howItWorks": "Zo werkt het bord",
   "footer.tagline":
     "Tactiekbord voor handbaltrainers.",
   "footer.site": "Site",
@@ -321,7 +294,6 @@ const nl: Record<UiKey, string> = {
   "home.allTactics": "Alle tactieken",
   "home.ctaTitle": "Teken je eerste aanval.",
   "home.ctaBody": "Open het bord in je browser, zonder account.",
-  "home.allFeatures": "Alles wat het bord kan",
   "privacy.title": "Privacy | Handball Coachboard",
   "privacy.description":
     "Handball Coachboard zet geen cookies en heeft geen accounts. Lees wat er met je tekening gebeurt en wat Cloudflare ziet.",
@@ -330,12 +302,6 @@ const nl: Record<UiKey, string> = {
   "about.description":
     "Handball Coachboard is een tactiekbord voor handbaltrainers, gemaakt door een handbaltrainer. Wat het doet, en hoe je contact opneemt.",
   "about.heading": "Over Handball Coachboard",
-  "howItWorks.title": "Zo werkt het coachbord voor handbal | Handball Coachboard",
-  "howItWorks.description":
-    "Zo werkt het online coachbord voor handbal: kies een opstelling, teken in stappen en deel het bord met je team. Geen account of app nodig.",
-  "howItWorks.heading": "Zo werkt het bord",
-  "howItWorks.lead":
-    "Een online coachbord voor handbal, op je telefoon of laptop. Dit is wat het bord kan, in de volgorde waarin je het gebruikt.",
   "category.attack.label": "Aanval",
   "category.attack.desc": "Tweede golf, kruising MO–LO",
   "category.attack.intro":
@@ -446,14 +412,12 @@ const nl: Record<UiKey, string> = {
   "board.menu.share": "Delen",
   "board.menu.thisBoard": "Dit bord",
   "board.menu.library": "Bibliotheek",
-  "board.menu.help": "Uitleg",
   "board.undo": "Ongedaan maken",
   "board.delete": "Verwijderen",
   "board.more": "Meer",
   "board.editTitle": "Titel wijzigen",
   "board.addTitle": "Titel toevoegen",
   "board.clearArrows": "Pijlen en bal wissen",
-  "board.resetLineup": "Standaardopstelling",
   "board.emptyCourt": "Leeg veld",
   "board.fullCourt": "Heel veld",
   "board.halfCourt": "Half veld",
@@ -477,22 +441,9 @@ const nl: Record<UiKey, string> = {
   "board.moreForUntitled": "Meer voor dit bord",
   "board.duplicate": "Dupliceren",
   "board.copySuffix": " (kopie)",
-  "board.copySuffixN": " (kopie {n})",
   "board.save": "Bewaren in Mijn borden",
   "board.saved": "Bewaard in Mijn borden.",
-  "board.toFolder": "Zet in {folder}",
-  "board.savedIn": "Bewaard in {folder}.",
-  "board.moveUp": "Omhoog",
-  "board.moveDown": "Omlaag",
-  "board.shareFolder": "Map delen",
-  "board.linksCopied": "Links gekopieerd.",
-  "board.duplicateFolder": "Map dupliceren",
   "board.deleted": "Bord verwijderd.",
-  "board.folder": "Map",
-  "board.noFolder": "Geen map",
-  "board.newFolder": "Nieuwe map",
-  "board.folderName": "Naam van de map",
-  "board.renameFolder": "Map hernoemen",
   "board.exportAll": "Alle borden exporteren",
   "board.exportHint": "Je borden staan alleen op dit toestel. Exporteer ze af en toe als back-up.",
   "board.exportFile": "coachboard-borden-{date}.json",
@@ -508,8 +459,6 @@ const nl: Record<UiKey, string> = {
   "board.linksKnown": "Deze borden staan er al.",
   "board.linksNoneNew": "Geen nieuwe borden. Niet elke link werkte.",
   "board.linksSomeBroken": "Niet elke link werkte.",
-  "board.addedToFolderOne": "1 bord toegevoegd aan de map {folder}.",
-  "board.addedToFolder": "{count} borden toegevoegd aan de map {folder}.",
   "board.homeScreenTip":
     "Safari kan je borden wissen als je deze site een week niet opent. Zet Coachboard op je beginscherm. Neem je borden mee: exporteer ze hier en importeer ze in de app.",
   "board.macSafariTip": "Safari kan je borden wissen als je deze site een week niet opent.",

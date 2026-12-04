@@ -42,3 +42,17 @@ for (const [from, to] of Object.entries(moved)) {
     await expect(page.getByRole("link", { name: "Open in the board" })).toBeVisible();
   });
 }
+
+// How the board works went in December 2026: its links go to the home page.
+for (const lang of ["en", "nl"]) {
+  test(`/${lang}/how-it-works/ moved permanently to /${lang}/`, async ({ page, request }) => {
+    for (const old of [`/${lang}/how-it-works/`, `/${lang}/how-it-works`]) {
+      const response = await request.get(old, { maxRedirects: 0 });
+      expect(response.status(), old).toBe(301);
+      expect(new URL(response.headers()["location"]!, "http://x").pathname, old).toBe(`/${lang}/`);
+    }
+    await page.goto(`/${lang}/how-it-works/`);
+    await expect(page).toHaveURL(new RegExp(`/${lang}/$`));
+    await expect(page.locator("h1")).toBeVisible();
+  });
+}

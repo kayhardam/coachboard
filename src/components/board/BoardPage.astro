@@ -7,8 +7,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import { boardStrings, t } from "../../i18n/ui";
 import { defaultBoardFor } from "../../lib/board/defaults";
 import { icons } from "../../lib/icons";
-import { howItWorks, libraryNav, sharePaths } from "../../data/nav";
-import { libraryShown } from "../../data/libraryShown";
+import { libraryNav, sharePaths } from "../../data/nav";
 import BoardEditor from "./BoardEditor.svelte";
 // The editor's styles, linked on the editor's page only (see the file).
 import "./BoardEditor.css";
@@ -21,12 +20,11 @@ const links = {
   link: getRelativeLocaleUrl(lang, sharePaths.link),
   qr: getRelativeLocaleUrl(lang, sharePaths.qr),
 };
-// The last group of More: the library's overviews (with the site menu's labels,
-// none while the library is out of sight: src/data/libraryShown.ts), then How
-// the board works. Its links and its heading come from here, so the editor's
-// JS doesn't change: while the library is out of sight the heading is Help.
-const library = [...libraryNav, howItWorks].map((item) => ({ href: getRelativeLocaleUrl(lang, item.path), label: t(lang, item.label) }));
-const strings = { ...boardStrings(lang), "board.menu.library": t(lang, libraryShown ? "board.menu.library" : "board.menu.help") };
+// The last group of More: the library's overviews, with the site menu's labels;
+// none while the library is out of sight (src/data/libraryShown.ts). Its links
+// come from here, so the editor's JS doesn't change.
+const library = libraryNav.map((item) => ({ href: getRelativeLocaleUrl(lang, item.path), label: t(lang, item.label) }));
+const strings = boardStrings(lang);
 ---
 
 <BaseLayout title={t(lang, "board.title")} description={t(lang, "board.description")} fullscreen>

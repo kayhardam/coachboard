@@ -163,7 +163,7 @@ export function saved(page: Page) {
 }
 
 /** The boards in My boards, parsed. */
-export async function savedBoards(page: Page): Promise<{ id: string; board: Board; folder?: string; at: number }[]> {
+export async function savedBoards(page: Page): Promise<{ id: string; board: Board; at: number }[]> {
   return JSON.parse((await saved(page)) ?? "[]");
 }
 

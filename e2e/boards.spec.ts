@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import type { Page } from "@playwright/test";
-import { exportFile, folderMessage, type Saved } from "../src/lib/board/boards";
+import { exportFile, type Saved } from "../src/lib/board/boards";
 import { defaultBoardFor } from "../src/lib/board/defaults";
 import { decode, encode, sameBoard, type Board } from "../src/lib/board/format";
 import {
@@ -76,13 +76,6 @@ test.describe("saving", () => {
     await expect.poll(async () => (await savedBoards(page)).length).toBe(1);
   });
 
-  test("Default lineup on an untouched lineup is no change", async ({ page }) => {
-    await openBoard(page);
-    await fromMenu(page, "board.resetLineup");
-    await settled(page);
-    expect(await savedBoards(page)).toEqual([]);
-  });
-
   test("a received board is saved from More as it is, once, and a reload opens it without a copy", async ({ page }) => {
     await openBoard(page);
     await moreButton(page).click();
@@ -133,18 +126,9 @@ test.describe("saving", () => {
   });
 });
 
-// After Save to My boards, the notice stays and offers the board's folder (t6-korter-a): Add to the
-// latest folder, or New folder with a name field in the notice. The field works as in My boards.
-test.describe("the folder from the notice after saving", () => {
+// After Save to My boards, the notice stays until it is dismissed or the board is edited.
+test.describe("the notice after saving", () => {
   const notice = (page: Page) => page.getByRole("status");
-  const nameField = (page: Page) => notice(page).getByRole("textbox", { name: "Folder name" });
-
-  /** My boards with these folders, one board each; the last is the latest. */
-  async function withFolders(page: Page, folders: string[]) {
-    await page.goto("/en/");
-    const boards = folders.map((folder, i) => ({ id: `f${i}`, board: { ...defaultBoardFor("en"), title: `Board ${i}` }, folder, at: 1000 + i }));
-    await page.evaluate(([key, value]) => localStorage.setItem(key, value), [STORE_KEY, JSON.stringify({ current: null, boards })] as const);
-  }
 
   async function saveReceived(page: Page) {
     await openBoard(page, `#t=${play.link}`);
@@ -152,80 +136,21 @@ test.describe("the folder from the notice after saving", () => {
     await expect(notice(page)).toContainText("Saved to My boards.");
   }
 
-  /** The folder of the board on the court (the one saved last). */
-  const folderOfSaved = async (page: Page) => (await savedBoards(page)).find((s) => s.board.title === play.board.title)?.folder;
-
-  test("without folders only New folder; Enter puts the board in it, and the notice says so for six seconds", async ({ page }) => {
+  test("waits for the coach, and × closes it", async ({ page }) => {
     await page.clock.install();
     await saveReceived(page);
-    await expect(notice(page).getByRole("button", { name: /^Add to / })).toHaveCount(0);
-    // Lasting: it waits for the coach.
     await page.clock.runFor(10_000);
-    await notice(page).getByRole("button", { name: "New folder", exact: true }).click();
-    await nameField(page).fill("Tuesday");
-    await page.keyboard.press("Enter");
-    await expect(notice(page)).toContainText("Saved to Tuesday.");
-    expect(await folderOfSaved(page)).toBe("Tuesday");
-    await page.clock.runFor(6500);
+    await expect(notice(page)).toContainText("Saved to My boards.");
+    await notice(page).getByRole("button", { name: "Dismiss", exact: true }).click();
     await expect(notice(page)).toHaveCount(0);
+    expect(await savedBoards(page)).toHaveLength(1);
   });
 
-  test("leaving the name field keeps the name, as Done or a tap beside it does on a phone", async ({ page }) => {
-    await saveReceived(page);
-    await notice(page).getByRole("button", { name: "New folder", exact: true }).click();
-    await nameField(page).fill("Tuesday");
-    // A tap beside the field: on the court's empty top corner.
-    const court = (await page.locator(".stage svg").boundingBox())!;
-    await page.mouse.click(court.x + 4, court.y + court.height - 4);
-    await expect(notice(page)).toContainText("Saved to Tuesday.");
-    expect(await folderOfSaved(page)).toBe("Tuesday");
-  });
-
-  test("Escape drops the name: the board stays saved without a folder, and the notice offers it again", async ({ page }) => {
-    await saveReceived(page);
-    await notice(page).getByRole("button", { name: "New folder", exact: true }).click();
-    await nameField(page).fill("Tuesday");
-    await page.keyboard.press("Escape");
-    await expect(nameField(page)).toHaveCount(0);
-    await expect(notice(page).getByRole("button", { name: "New folder", exact: true })).toBeVisible();
-    const boards = await savedBoards(page);
-    expect(boards).toHaveLength(1);
-    expect(boards[0]!.folder).toBeUndefined();
-  });
-
-  test("Add to the latest folder puts the board at its bottom; New folder can start the next training", async ({ page }) => {
-    await withFolders(page, ["Older", "Last week"]);
-    await saveReceived(page);
-    await expect(notice(page).getByRole("button", { name: "Add to Older" })).toHaveCount(0);
-    await notice(page).getByRole("button", { name: "Add to Last week", exact: true }).click();
-    await expect(notice(page)).toContainText("Saved to Last week.");
-    expect((await savedBoards(page)).filter((s) => s.folder === "Last week").map((s) => s.board.title)).toEqual(["Board 1", play.board.title]);
-  });
-
-  test("New folder with a name in use adds the board to that folder's bottom", async ({ page }) => {
-    await withFolders(page, ["Older", "Last week"]);
-    await saveReceived(page);
-    await notice(page).getByRole("button", { name: "New folder", exact: true }).click();
-    await nameField(page).fill("Older");
-    await page.keyboard.press("Enter");
-    await expect(notice(page)).toContainText("Saved to Older.");
-    expect((await savedBoards(page)).filter((s) => s.folder === "Older").map((s) => s.board.title)).toEqual(["Board 0", play.board.title]);
-  });
-
-  test("an empty name puts the board in no folder", async ({ page }) => {
-    await saveReceived(page);
-    await notice(page).getByRole("button", { name: "New folder", exact: true }).click();
-    await nameField(page).fill("   ");
-    await page.keyboard.press("Enter");
-    await expect(notice(page)).toHaveCount(0);
-    expect(await folderOfSaved(page)).toBeUndefined();
-  });
-
-  test("an edit closes the notice; the board stays saved without a folder", async ({ page }) => {
+  test("an edit closes it; the board stays saved", async ({ page }) => {
     await saveReceived(page);
     await dragPlayer(page, 0, 20, 20);
     await expect(notice(page)).toHaveCount(0);
-    expect(await folderOfSaved(page)).toBeUndefined();
+    expect(await savedBoards(page)).toHaveLength(1);
   });
 });
 
@@ -370,9 +295,8 @@ function titled(title: string, x: number): Board {
   return board;
 }
 
-/** The titles in the list, from group `group` on (all groups by default), in the order shown. */
-const namesIn = (page: Page, group?: number) =>
-  (group === undefined ? list(page) : list(page).locator("ul").nth(group)).locator(".name");
+/** The titles in the list, in the order shown. */
+const namesIn = (page: Page) => list(page).locator(".name");
 
 test.describe("the list", () => {
   test("New board, open, duplicate with (copy), delete with Undo", async ({ page }) => {
@@ -423,131 +347,17 @@ test.describe("the list", () => {
     expect(await savedBoards(page)).toHaveLength(1);
   });
 
-  test("folders: a new one, renamed, and back to no folder", async ({ page }) => {
-    await openBoard(page);
-    await setTitle(page, "Opwarmen");
-    await openList(page);
-    await list(page).getByTitle("More for Opwarmen", { exact: true }).click();
-    await list(page).getByRole("button", { name: "New folder" }).click();
-    await list(page).getByRole("textbox", { name: "Folder name" }).fill("Training Tuesday");
-    await page.keyboard.press("Enter");
-    const heading = list(page).getByRole("button", { name: "Training Tuesday" });
-    await expect(heading).toBeVisible();
-    expect((await savedBoards(page))[0]!.folder).toBe("Training Tuesday");
-
-    await heading.click();
-    await list(page).getByRole("textbox", { name: "Folder name" }).fill("Tuesday");
-    await page.keyboard.press("Enter");
-    await expect(list(page).getByRole("button", { name: "Tuesday", exact: true })).toBeVisible();
-    expect((await savedBoards(page))[0]!.folder).toBe("Tuesday");
-
-    await list(page).getByTitle("More for Opwarmen", { exact: true }).click();
-    await list(page).getByRole("button", { name: "No folder" }).click();
-    await expect(list(page).getByRole("button", { name: "Tuesday", exact: true })).toHaveCount(0);
-    expect((await savedBoards(page))[0]).not.toHaveProperty("folder");
-  });
-
-  test("a folder keeps its own order: a board put in it goes last, Move up and Move down, and the export keeps it", async ({ page }) => {
+  test("shows the most recently changed board first, also one saved in a folder before folders went", async ({ page }) => {
+    const inFolder = { id: "b", board: titled("In a folder", 2), folder: "Training Tuesday", at: 3000 } as Saved;
     await withList(page, [
-      { id: "a", board: titled("Opwarmen", 1), folder: "Tuesday", at: 3 },
-      { id: "b", board: titled("Kruising", 2), folder: "Tuesday", at: 1 },
-      { id: "c", board: titled("Afronden", 3), at: 5 },
+      { id: "a", board: titled("Oldest", 1), at: 1000 },
+      inFolder,
+      { id: "c", board: titled("Newest", 3), at: 4000 },
+      { id: "d", board: titled("Middle", 4), at: 2000 },
     ]);
     await openList(page);
-    await list(page).getByTitle("More for Afronden", { exact: true }).click();
-    await list(page).locator(".actions-panel").getByRole("button", { name: "Tuesday", exact: true }).click();
-    await expect(namesIn(page)).toHaveText(["Opwarmen", "Kruising", "Afronden"]);
-
-    await list(page).getByTitle("More for Opwarmen", { exact: true }).click();
-    await expect(list(page).getByRole("button", { name: "Move up" })).toHaveCount(0);
-    await list(page).getByRole("button", { name: "Move down" }).click();
-    await expect(namesIn(page)).toHaveText(["Kruising", "Opwarmen", "Afronden"]);
-    await list(page).getByTitle("More for Afronden", { exact: true }).click();
-    await expect(list(page).getByRole("button", { name: "Move down" })).toHaveCount(0);
-    await list(page).getByRole("button", { name: "Move up" }).click();
-    await expect(namesIn(page)).toHaveText(["Kruising", "Afronden", "Opwarmen"]);
-
-    const file = await downloaded(page, () => list(page).getByRole("button", { name: "Export all boards" }).click());
-    const titles = await Promise.all(JSON.parse(file.text).boards.map(async (b: { link: string }) => (await decode(new URL(b.link).hash.slice(3)))!.title));
-    expect(titles).toEqual(["Kruising", "Afronden", "Opwarmen"]);
-  });
-
-  test("Share folder sends the folder's name, then each board's title and its link to the viewer, in order", async ({ page }) => {
-    await page.addInitScript(() => {
-      navigator.share = async (data) => void ((window as unknown as { shared: ShareData }).shared = data!);
-    });
-    await withList(page, [
-      { id: "a", board: titled("Opwarmen", 1), folder: "Tuesday", at: 3 },
-      { id: "c", board: titled("Los", 3), at: 5 },
-      { id: "b", board: defaultBoardFor("en"), folder: "Tuesday", at: 1 },
-    ]);
-    await openList(page);
-    await list(page).getByTitle("More for Tuesday", { exact: true }).click();
-    await list(page).getByRole("button", { name: "Share folder" }).click();
-    const shared = await page.waitForFunction(() => (window as unknown as { shared?: ShareData }).shared);
-    const { text } = (await shared.jsonValue())!;
-    const [name, ...boards] = text!.split("\n\n");
-    expect(name).toBe("Tuesday");
-    expect(boards.map((b) => b.split("\n")[0])).toEqual(["Opwarmen", "Untitled"]);
-    for (const [i, want] of [titled("Opwarmen", 1), defaultBoardFor("en")].entries()) {
-      const link = new URL(boards[i]!.split("\n")[1]!);
-      expect(link.pathname).toBe("/en/board/link/");
-      expect(await decode(link.hash.slice(3))).toEqual(want);
-    }
-  });
-
-  test("Share folder without a share sheet copies the message", async ({ page }) => {
-    await page.addInitScript(() => {
-      Object.defineProperty(navigator, "share", { value: undefined });
-      Object.defineProperty(navigator, "clipboard", {
-        value: { writeText: async (text: string) => void ((window as unknown as { copied: string }).copied = text) },
-      });
-    });
-    await withList(page, [{ id: "a", board: titled("Opwarmen", 1), folder: "Tuesday", at: 3 }]);
-    await openList(page);
-    await list(page).getByTitle("More for Tuesday", { exact: true }).click();
-    await list(page).getByRole("button", { name: "Share folder" }).click();
-    await expect(list(page).getByRole("status")).toContainText("Links copied.");
-    expect(await page.evaluate(() => (window as unknown as { copied: string }).copied)).toMatch(/^Tuesday\n\nOpwarmen\nhttp.*\/en\/board\/link\/#t=2\./);
-  });
-
-  test("Duplicate folder: a copy on top with every board in order, its name open to change, and (copy 2) the next time", async ({ page }) => {
-    await withList(page, [
-      { id: "a", board: titled("Opwarmen", 1), folder: "Week 1", at: 3 },
-      { id: "b", board: titled("Kruising", 2), folder: "Week 1", at: 1 },
-      { id: "c", board: titled("Los", 3), folder: "Later", at: 9 },
-    ]);
-    await openList(page);
-    await list(page).getByTitle("More for Week 1", { exact: true }).click();
-    await list(page).getByRole("button", { name: "Duplicate folder" }).click();
-    const name = list(page).getByRole("textbox", { name: "Folder name" });
-    await expect(name).toBeFocused();
-    await expect(name).toHaveValue("Week 1 (copy)");
-    await name.fill("Week 2");
-    await page.keyboard.press("Enter");
-    await expect(list(page).locator("h3")).toHaveText(["Week 2", "Later", "Week 1"]);
-    await expect(namesIn(page, 0)).toHaveText(["Opwarmen", "Kruising"]);
-    expect((await savedBoards(page)).filter((s) => s.folder === "Week 2").map((s) => s.board.title)).toEqual(["Opwarmen", "Kruising"]);
-
-    await list(page).getByTitle("More for Week 1", { exact: true }).click();
-    await list(page).getByRole("button", { name: "Duplicate folder" }).click();
-    await expect(name).toHaveValue("Week 1 (copy)");
-    await page.keyboard.press("Enter");
-    await list(page).getByTitle("More for Week 1", { exact: true }).click();
-    await list(page).getByRole("button", { name: "Duplicate folder" }).click();
-    await expect(name).toHaveValue("Week 1 (copy 2)");
-  });
-
-  test("Escape in a folder name drops it and keeps the list open", async ({ page }) => {
-    await openBoard(page);
-    await setTitle(page, "Opwarmen");
-    await openList(page);
-    await list(page).getByTitle("More for Opwarmen", { exact: true }).click();
-    await list(page).getByRole("button", { name: "New folder" }).click();
-    await list(page).getByRole("textbox", { name: "Folder name" }).fill("Weg");
-    await page.keyboard.press("Escape");
-    await expect(list(page)).toBeVisible();
-    expect((await savedBoards(page))[0]).not.toHaveProperty("folder");
+    await expect(namesIn(page)).toHaveText(["Newest", "In a folder", "Middle", "Oldest"]);
+    await expect(list(page).locator("h3")).toHaveCount(0);
   });
 });
 
@@ -602,7 +412,7 @@ test.describe("export and import", () => {
     expect(await pieces(page)).toEqual(drawn);
   });
 
-  test("import adds the new boards with their folder and date, and leaves yours and the court alone", async ({ page }) => {
+  test("import adds the new boards with their date, and leaves yours and the court alone", async ({ page }) => {
     await saveOwnBoard(page);
     const [own] = await savedBoards(page);
     const drawn = await pieces(page);
@@ -610,7 +420,7 @@ test.describe("export and import", () => {
     const file = await exportFile(
       [
         { id: "x", board: own!.board, at },
-        { id: "y", board: withRun(1), folder: "Training Tuesday", at },
+        { id: "y", board: withRun(1), at },
         { id: "z", board: withRun(2), at: at - 1 },
       ] as Saved[],
       BASE,
@@ -620,13 +430,10 @@ test.describe("export and import", () => {
     await expect(notice(page)).toContainText("2 boards added.");
     const boards = await savedBoards(page);
     expect(boards).toHaveLength(3);
-    // Yours is already there, without a folder: it stays one board.
+    // Yours is already there: it stays one board.
     expect(boards.find((s) => s.id === own!.id)).toEqual(own);
-    expect(boards.filter((s) => s.id !== own!.id).map((s) => [s.folder, s.at])).toEqual([
-      ["Training Tuesday", at],
-      [undefined, at - 1],
-    ]);
-    await expect(list(page).getByRole("button", { name: "Training Tuesday" })).toBeVisible();
+    expect(boards.filter((s) => s.id !== own!.id).map((s) => s.at)).toEqual([at, at - 1]);
+    await expect(list(page).locator("li")).toHaveCount(3);
     expect(await pieces(page)).toEqual(drawn);
 
     // The same file again adds nothing.
@@ -709,22 +516,16 @@ test.describe("open a link", () => {
     expect(sameBoard(saved[0]!.board, board)).toBe(true);
   });
 
-  test("one link to a board you have opens that board, also from a folder", async ({ page }) => {
+  test("one link to a board you have opens that board", async ({ page }) => {
     await saveOwnBoard(page);
     await openList(page);
-    await list(page).locator("details.actions summary").last().click();
-    await list(page).getByRole("button", { name: "New folder" }).click();
-    await list(page).getByRole("textbox", { name: "Folder name" }).fill("Tuesday");
-    await page.keyboard.press("Enter");
     const [own] = await savedBoards(page);
     await list(page).getByRole("button", { name: "New board" }).click();
     await openList(page);
     await paste(page, `Look: ${await linkTo(own!.board)}.`);
     await expect(list(page)).toBeHidden();
     await expectBoard(page, own!.board);
-    const saved = await savedBoards(page);
-    expect(saved).toHaveLength(1);
-    expect(saved[0]!.folder).toBe("Tuesday");
+    expect(await savedBoards(page)).toHaveLength(1);
   });
 
   test("a message with three links gives three boards, and you stay in the list", async ({ page }) => {
@@ -741,18 +542,14 @@ test.describe("open a link", () => {
     expect(await savedBoards(page)).toHaveLength(3);
   });
 
-  test("a message of Share folder comes back as the folder, in its order, and the notice says so", async ({ page }) => {
+  test("a message of Share folder, sent before folders went, adds its boards in their order", async ({ page }) => {
     await openBoard(page);
     await openList(page);
-    const saved = [withRun(1, "First"), withRun(2, "Second")].map((board, i) => ({ id: String(i), board, at: i }));
-    await paste(page, await folderMessage("Training Tuesday", saved, VIEWER, "Untitled"));
-    await expect(notice(page)).toHaveText(/^2 boards added to the folder Training Tuesday\./);
-    const boards = await savedBoards(page);
-    expect(boards.map((s) => [s.board.title, s.folder])).toEqual([
-      ["First", "Training Tuesday"],
-      ["Second", "Training Tuesday"],
-    ]);
-    await expect(list(page).getByRole("heading", { name: "Training Tuesday" })).toBeVisible();
+    const [first, second] = [withRun(1, "First"), withRun(2, "Second")];
+    await paste(page, `Training Tuesday\n\nFirst\n${await linkTo(first)}\n\nSecond\n${await linkTo(second)}`);
+    await expect(notice(page)).toHaveText(/^2 boards added\./);
+    expect((await savedBoards(page)).map((s) => s.board.title)).toEqual(["First", "Second"]);
+    await expect(list(page).locator("li")).toHaveCount(2);
   });
 
   test("a broken link gives the notice, also with a broken %-sequence, and keeps the text", async ({ page }) => {
