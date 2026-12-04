@@ -2,7 +2,7 @@
 // The about page's text in English. Its layout and styles are in
 // src/pages/[lang]/about.astro; every language needs its own file here.
 import { getRelativeLocaleUrl } from "astro:i18n";
-import { boardPath, howItWorks } from "../../../data/nav";
+import { boardPath } from "../../../data/nav";
 import { libraryShown } from "../../../data/libraryShown";
 import { contactEmail, owner, ownerUrl } from "../../../data/site";
 
@@ -35,7 +35,6 @@ const { lang } = Astro.props;
       </li>
     )
   }
-  <li>What the board can do is on <a href={getRelativeLocaleUrl(lang, howItWorks.path)}>How the board works</a>.</li>
 </ul>
 
 <h2>Free, without an account</h2>

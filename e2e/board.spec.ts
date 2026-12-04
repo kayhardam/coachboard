@@ -261,25 +261,21 @@ test("Escape leaves the title as it was, and it takes at most MAX_TITLE characte
   await expect(input).toHaveValue("x".repeat(MAX_TITLE));
 });
 
-// More's last group: the board's only way to the library (while it shows) and to How the
-// board works. scripts/check-links.mjs doesn't see these links (they are an island's
-// props), so this checks that they open. While the library is out of sight (decision 34),
-// the group is Help, with How the board works only.
+// More's last group: the board's only way to the library, while it shows.
+// scripts/check-links.mjs doesn't see these links (they are an island's props),
+// so this checks that they open. While the library is out of sight (decision 34)
+// More has no last group.
 for (const lang of ["en", "nl"]) {
-  const links = [...(libraryShown ? (["nav.tactics", "nav.drills"] as const) : []), "nav.howItWorks"] as const;
-  const paths: Record<(typeof links)[number], string> = { "nav.tactics": "tactics/", "nav.drills": "drills/", "nav.howItWorks": "how-it-works/" };
-  test(`${lang}: More's last group links to How the board works, and More is closed after Back`, async ({ page }) => {
+  const links = ["nav.tactics", "nav.drills"] as const;
+  const paths: Record<(typeof links)[number], string> = { "nav.tactics": "tactics/", "nav.drills": "drills/" };
+  test(`${lang}: More's last group links to the library, and More is closed after Back`, async ({ page }) => {
     await openBoard(page, "", `/${lang}/board/`);
     await moreButton(page, lang).click();
     const panel = page.locator(".menu-panel");
-    await expect(panel.locator(".group")).toHaveText([
-      t(lang, "board.menu.boards"),
-      t(lang, "board.menu.share"),
-      t(lang, "board.menu.thisBoard"),
-      t(lang, libraryShown ? "board.menu.library" : "board.menu.help"),
-    ]);
-    await expect(panel.getByRole("link")).toHaveText(links.map((key) => t(lang, key)));
-    if (!libraryShown) await expect(panel.locator(`a[href^="/${lang}/tactics/"], a[href^="/${lang}/drills/"]`)).toHaveCount(0);
+    const groups = [t(lang, "board.menu.boards"), t(lang, "board.menu.share"), t(lang, "board.menu.thisBoard")];
+    await expect(panel.locator(".group")).toHaveText(libraryShown ? [...groups, t(lang, "board.menu.library")] : groups);
+    await expect(panel.getByRole("link")).toHaveText(libraryShown ? links.map((key) => t(lang, key)) : []);
+    if (!libraryShown) return;
     for (const key of links) {
       await openBoard(page, "", `/${lang}/board/`);
       await moreButton(page, lang).click();

@@ -10,3 +10,10 @@
 /en/tactics/defense/6-0-defense-basics/           /en/tactics/6-0-defense-basics/            301
 /en/tactics/defense/6-0-defense-basics            /en/tactics/6-0-defense-basics/            301
 /en/tactics/defense/6-0-defense-basics/og.png     /en/tactics/6-0-defense-basics/og.png      301
+
+# How the board works is gone (December 2026): its links may sit in chats and
+# search results, so they go to the home page, which shows the three steps.
+/en/how-it-works/  /en/  301
+/en/how-it-works   /en/  301
+/nl/how-it-works/  /nl/  301
+/nl/how-it-works   /nl/  301

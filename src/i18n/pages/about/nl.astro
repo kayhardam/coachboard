@@ -2,7 +2,7 @@
 // De tekst van de over-pagina in het Nederlands. Opmaak en stijl staan in
 // src/pages/[lang]/about.astro; elke taal heeft hier een eigen bestand.
 import { getRelativeLocaleUrl } from "astro:i18n";
-import { boardPath, howItWorks } from "../../../data/nav";
+import { boardPath } from "../../../data/nav";
 import { libraryShown } from "../../../data/libraryShown";
 import { contactEmail, owner, ownerUrl } from "../../../data/site";
 
@@ -35,7 +35,6 @@ const { lang } = Astro.props;
       </li>
     )
   }
-  <li>Wat het bord kan, staat op <a href={getRelativeLocaleUrl(lang, howItWorks.path)}>Zo werkt het bord</a>.</li>
 </ul>
 
 <h2>Gratis, zonder account</h2>
