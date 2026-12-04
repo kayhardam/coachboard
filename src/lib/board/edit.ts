@@ -337,11 +337,6 @@ export function clearArrows(board: Board, step: number): Board {
   });
 }
 
-/** A fresh copy of `lineup`, the default lineup in the editor's language. */
-export function resetLineup(lineup: Board): Board {
-  return structuredClone(lineup);
-}
-
 export function emptyCourt(board: Board): Board {
   return { v: 2, court: board.court, cones: [], frames: [{ players: [], balls: [], arrows: [] }] };
 }

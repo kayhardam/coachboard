@@ -1010,7 +1010,6 @@
         {/if}
         <button type="button" onclick={toggleCourt}>{board.court === "half" ? strings["board.fullCourt"] : strings["board.halfCourt"]}</button>
         <button type="button" onclick={() => clearWith(edit.clearArrows(board, step))}>{strings["board.clearArrows"]}</button>
-        <button type="button" onclick={() => clearWith(edit.resetLineup(defaultLineup))}>{strings["board.resetLineup"]}</button>
         <button type="button" onclick={() => clearWith(edit.emptyCourt(board))}>{strings["board.emptyCourt"]}</button>
         {#if import.meta.env.DEV}
           <button type="button" onclick={copyJson}>JSON (dev)</button>

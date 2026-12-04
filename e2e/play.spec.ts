@@ -156,10 +156,10 @@ function errors(page: Page) {
   return seen;
 }
 
-test("Empty court and the default lineup on step 3 leave a board of one step that still works", async ({ page }) => {
+test("Empty court on step 3 leaves a board of one step that still works", async ({ page }) => {
   const seen = errors(page);
   const steps = page.getByRole("toolbar", { name: "Steps" });
-  for (const item of ["Empty court", "Default lineup"]) {
+  for (const item of ["Empty court"]) {
     // A fresh load: the same page with another link would only change the hash.
     await page.goto("about:blank");
     await openBoard(page, `#t=${play.link}`);

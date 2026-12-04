@@ -151,7 +151,7 @@ for (const orientation of ORIENTATIONS) {
     await orient(page, orientation);
     await openBoard(page);
     await moreButton(page).click();
-    for (const name of ["My boards", "New board", "QR code", "Full court", "Clear arrows and ball", "Default lineup", "Empty court"]) {
+    for (const name of ["My boards", "New board", "QR code", "Full court", "Clear arrows and ball", "Empty court"]) {
       await expect(page.getByRole("button", { name, exact: true })).toBeInViewport({ ratio: 1 });
     }
     if (libraryShown) {
@@ -162,7 +162,7 @@ for (const orientation of ORIENTATIONS) {
 
   test(`${orientation}: More opens on screen for a received board with steps, with Save to My boards and Delete step`, async ({ page }) => {
     await orient(page, orientation);
-    // The smallest phone: More holds the most there (nine buttons, How the board works, and two links more while the library shows).
+    // The smallest phone: More holds the most there (eight buttons, and two links more while the library shows).
     if (orientation === "landscape") await page.setViewportSize({ width: 568, height: 320 });
     if (orientation === "portrait") await page.setViewportSize({ width: 320, height: 568 });
     const board = defaultBoardFor("en");
@@ -170,7 +170,7 @@ for (const orientation of ORIENTATIONS) {
     await openBoard(page, `#t=${await encode(board)}`);
     await moreButton(page).click();
     const panel = page.locator(".menu-panel");
-    await expect(panel.getByRole("button")).toHaveCount(9);
+    await expect(panel.getByRole("button")).toHaveCount(8);
     for (const button of await panel.getByRole("button").all()) await expect(button).toBeInViewport({ ratio: 1 });
     await expect(panel.getByRole("button", { name: "Save to My boards" })).toBeVisible();
     await expect(panel.getByRole("button", { name: "Delete step" })).toBeVisible();

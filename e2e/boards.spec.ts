@@ -76,13 +76,6 @@ test.describe("saving", () => {
     await expect.poll(async () => (await savedBoards(page)).length).toBe(1);
   });
 
-  test("Default lineup on an untouched lineup is no change", async ({ page }) => {
-    await openBoard(page);
-    await fromMenu(page, "board.resetLineup");
-    await settled(page);
-    expect(await savedBoards(page)).toEqual([]);
-  });
-
   test("a received board is saved from More as it is, once, and a reload opens it without a copy", async ({ page }) => {
     await openBoard(page);
     await moreButton(page).click();

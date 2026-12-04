@@ -19,7 +19,6 @@ import {
   hasBall,
   removeSelected,
   removeStep,
-  resetLineup,
   setCourt,
   setKind,
   setLabel,
@@ -274,12 +273,6 @@ describe("whole board", () => {
     expect(frame(next).arrows).toEqual([]);
     expect(frame(next).balls).toEqual([]);
     expect(frame(next).players).toHaveLength(13);
-  });
-
-  it("resets to a fresh copy of the default lineup", () => {
-    const reset = resetLineup(defaultBoard);
-    expect(reset).toEqual(defaultBoard);
-    expect(reset).not.toBe(defaultBoard);
   });
 
   it("empties the court but keeps its size", () => {
