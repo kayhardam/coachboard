@@ -57,7 +57,7 @@ describe("Court", () => {
     const { body } = render(Court, { props: { board } });
     expect(count(body, 'data-kind="cone"')).toBe(2);
     expect(count(body, 'data-kind="ball"')).toBe(2);
-    expect(count(body, 'fill="#2563eb"')).toBe(1); // the passer
+    expect(count(body, 'fill="#5c6170"')).toBe(1); // the passer
     expect(count(body, 'data-kind="arrow"')).toBe(4);
     expect(count(body, 'stroke-width="4.2"')).toBe(1); // the shot's double line
     expect(count(body, "-head)")).toBe(3); // every arrow but the block has a head
@@ -81,7 +81,7 @@ describe("Court", () => {
     const body = render(Court, { props: { board, frame: 1 } }).body;
     const trails = body.match(/<g class="trails"[^>]*>(.*?)<\/g>/s)!;
     expect(trails[0]).toContain('pointer-events="none"');
-    expect(trails[0]).toContain('stroke="#94a3b8"');
+    expect(trails[0]).toContain('stroke="#9aa2b4"');
     expect(trails[0]).not.toContain("data-kind");
     expect(trails[0]).not.toContain("marker-end");
     // One player moved: one line from where he stood, one ring there.

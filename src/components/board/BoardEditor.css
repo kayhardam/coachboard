@@ -212,7 +212,7 @@
 .editor .menu-panel .group {
   display: none;
   margin: 6px 12px 0;
-  color: var(--color-text-muted);
+  color: var(--color-primary-soft);
   font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -320,7 +320,7 @@
 }
 .editor .tool[aria-pressed="true"] {
   border-color: var(--color-accent-dark);
-  background: #dcfce7;
+  background: var(--color-accent-soft);
   color: var(--color-accent-darker);
   font-weight: 600;
 }
@@ -338,8 +338,9 @@
   fill: var(--color-accent-dark);
   stroke: none;
 }
+/* The court's red (Court.svelte). */
 .editor .tool .defence {
-  fill: var(--color-primary);
+  fill: #c8102e;
   stroke: none;
 }
 .editor .tool .ball {
@@ -443,12 +444,12 @@
   font-weight: 600;
 }
 .editor .tool .cone {
-  fill: #dc2626;
-  stroke: #7f1d1d;
+  fill: #9aa2b4;
+  stroke: #4a4f60;
   stroke-width: 1.5;
 }
 .editor .tool .passer {
-  fill: #2563eb;
+  fill: #5c6170;
   stroke: none;
 }
 
@@ -722,7 +723,7 @@
   overscroll-behavior: contain;
 }
 .boards::backdrop {
-  background: rgb(15 23 42 / 0.45);
+  background: rgb(30 34 53 / 0.45);
 }
 .boards svg {
   width: 22px;
@@ -842,7 +843,7 @@
 }
 .boards time {
   align-self: start;
-  color: var(--color-text-muted);
+  color: var(--color-primary-soft);
   font-size: 0.8125rem;
 }
 .boards .actions {
@@ -1007,7 +1008,7 @@
     padding-inline: 16px 8px;
   }
   .boards::backdrop {
-    background: rgb(15 23 42 / 0.25);
+    background: rgb(30 34 53 / 0.25);
   }
 }
 

@@ -10,23 +10,25 @@
  * wide screens, so a large phone on its side keeps the landscape layout.
  */
 :root {
-  --color-primary: #0f172a; /* dark navy */
-  --color-primary-soft: #1e293b;
-  --color-accent: #16a34a; /* green: fills and icons, not behind text */
-  --color-accent-dark: #15803d; /* green behind or as text, ≥ 4.5:1 on white */
-  --color-accent-darker: #166534;
-  --color-accent-soft: #dcfce7; /* tile behind a green icon */
+  /* The palette (Kay, December 2026). Red is the defense on the board, and nowhere else. */
+  --color-primary: #1e2235; /* dark ink blue: primary text and dark surfaces */
+  --color-primary-soft: #4a4f60; /* darker grey: tertiary text (small labels), a line on a dark surface */
+  --color-accent: #002395; /* deep royal blue: links, buttons, borders, fills and icons; 12.5:1 on white */
+  --color-accent-dark: #002395; /* the same blue as text: it reads on white and on --color-bg-soft */
+  --color-accent-darker: #001a6e; /* hover and pressed */
+  --color-accent-soft: #e6e9f4; /* tile behind an icon, a pressed tool: the blue at 10% on white */
+  --color-gradient: #9aa2b4; /* grey blue: the colour in a gradient, and light text on a dark surface */
   --color-bg: #ffffff;
-  --color-bg-soft: #f8fafc;
-  --color-border: #e2e8f0;
-  --color-text: #0f172a;
-  --color-text-muted: #64748b;
+  --color-bg-soft: #f4f4f6; /* light grey: section backgrounds */
+  --color-border: #e1e3e8; /* the grey blue at 30% on white */
+  --color-text: #1e2235;
+  --color-text-muted: #5c6170; /* slate grey: secondary text */
 
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 
   --radius: 12px;
   --radius-sm: 8px;
-  --shadow: 0 4px 14px rgb(15 23 42 / 0.08);
+  --shadow: 0 4px 14px rgb(30 34 53 / 0.08);
 
   --gutter: 16px;
   --container: 1080px;

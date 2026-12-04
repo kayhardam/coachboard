@@ -245,8 +245,8 @@ test("the legend lists what is on the board, in a fixed order (K9)", async ({ pa
   expect((await items()).map((s) => s.trim())).toEqual(["Attack", "Defense", "Passer", "Cone", "Run", "Pass", "Bounce", "Shot"]);
   // The teams in the court's colours.
   const dots = page.locator(".viewer .legend li circle");
-  await expect(dots.nth(0)).toHaveAttribute("fill", "#15803d");
-  await expect(dots.nth(1)).toHaveAttribute("fill", "#0f172a");
+  await expect(dots.nth(0)).toHaveAttribute("fill", "#002395");
+  await expect(dots.nth(1)).toHaveAttribute("fill", "#c8102e");
   // Only the teams the board has.
   const attackOnly = { ...play.board, frames: play.board.frames.map((f) => ({ ...f, players: f.players.filter((p) => p.team === "a"), arrows: [] })) };
   await openViewer(page, `#t=${await encode(attackOnly)}`, "/en/board/link/");
