@@ -351,7 +351,7 @@ test.describe("starting lineups", () => {
 });
 
 test.describe("keys 1–6", () => {
-  test("pick a tool, but not while typing a title or a folder name", async ({ page }) => {
+  test("pick a tool, but not while typing a title", async ({ page }) => {
     await openBoard(page);
     await expect(tool(page, "Move")).toHaveAttribute("aria-keyshortcuts", "1");
     await expect(tool(page, "Move")).toHaveAttribute("title", "Move (1)");
@@ -365,17 +365,6 @@ test.describe("keys 1–6", () => {
     await expect(tool(page, "Cone")).toHaveAttribute("aria-pressed", "true");
     await page.keyboard.press("Enter");
     await expect(page.locator(".title span")).toHaveText("6-0 2");
-
-    // A folder name, in My boards (the titled board is in it).
-    await fromMenu(page, "board.myBoards");
-    const list = page.getByRole("dialog", { name: "My boards" });
-    await list.getByTitle(/More for/).first().click();
-    await list.getByRole("button", { name: "New folder" }).click();
-    await page.keyboard.type("U13");
-    await page.keyboard.press("Enter");
-    await expect(list.getByRole("button", { name: /U13/ })).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(tool(page, "Cone")).toHaveAttribute("aria-pressed", "true");
   });
 });
 

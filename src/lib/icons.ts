@@ -19,8 +19,6 @@ export const boardIcons = {
   more: "M5 11a1 1 0 1 0 0 2 1 1 0 1 0 0-2zm7 0a1 1 0 1 0 0 2 1 1 0 1 0 0-2zm7 0a1 1 0 1 0 0 2 1 1 0 1 0 0-2z",
   // My boards
   plus: "M12 5v14M5 12h14",
-  folder: "M3 6h6l2 2h10v11H3z",
-  check: "m5 12 5 5 9-10",
 } as const;
 
 export const icons = {

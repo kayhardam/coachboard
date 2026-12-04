@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { devices, type Page } from "@playwright/test";
 import { defaultBoard, defaultBoardFor } from "../src/lib/board/defaults";
-import { MAX_FOLDER } from "../src/lib/board/boards";
 import { encode, MAX_STEPS, MAX_TEXT, MAX_TITLE } from "../src/lib/board/format";
 import { t } from "../src/i18n/ui";
 import { libraryShown } from "../src/data/libraryShown";
@@ -174,7 +173,7 @@ for (const orientation of ORIENTATIONS) {
     for (const button of await panel.getByRole("button").all()) await expect(button).toBeInViewport({ ratio: 1 });
     await expect(panel.getByRole("button", { name: "Save to My boards" })).toBeVisible();
     await expect(panel.getByRole("button", { name: "Delete step" })).toBeVisible();
-    await expect(panel.getByRole("link")).toHaveCount(libraryShown ? 3 : 1);
+    await expect(panel.getByRole("link")).toHaveCount(libraryShown ? 2 : 0);
     await expectEverythingOnScreen(page);
   });
 
@@ -392,7 +391,7 @@ for (const path of ["/en/board/", "/nl/board/", "/en/board/link/", "/nl/board/li
   });
 }
 
-/** Three boards in My boards before the page loads: two in a folder, one with a long title, one without. */
+/** Three boards in My boards before the page loads: one with a long title, one without. */
 async function withBoards(page: Page, lang: string) {
   const board = (x: number, title?: string) => {
     const b = defaultBoardFor(lang);
@@ -403,8 +402,8 @@ async function withBoards(page: Page, lang: string) {
   const store = {
     current: "a",
     boards: [
-      { id: "a", board: board(40, "Kruising MO–LO"), folder: "Training dinsdag", at: 3 },
-      { id: "b", board: board(50, "Opwarmen in drie rijen met twee ballen"), folder: "Training dinsdag", at: 2 },
+      { id: "a", board: board(40, "Kruising MO–LO"), at: 3 },
+      { id: "b", board: board(50, "Opwarmen in drie rijen met twee ballen"), at: 2 },
       { id: "c", board: board(60), at: 1 },
     ],
   };
@@ -445,7 +444,7 @@ for (const lang of ["en", "nl"]) {
         expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
       }
       const cut = await list
-        .locator(":is(h2, h3, .new, .actions-panel button, .backup button, .backup label, .paste button)")
+        .locator(":is(h2, .new, .actions-panel button, .backup button, .backup label, .paste button)")
         .evaluateAll((els) => els.filter((e) => e.clientWidth > 1 && e.scrollWidth > e.clientWidth).map((e) => e.textContent));
       expect(cut).toEqual([]);
       expect(await list.evaluate((d) => d.scrollWidth - d.clientWidth)).toBe(0);
@@ -474,28 +473,21 @@ for (const lang of ["en", "nl"]) {
     ["portrait, 320 px wide", { width: 320, height: 568 }],
     ["landscape, 320 px high", { width: 568, height: 320 }],
   ] as const) {
-    test(`${lang}, ${name}: a folder's ⋯ and a board's ⋯ open on screen, with labels that fit`, async ({ page }) => {
+    test(`${lang}, ${name}: a board's ⋯ opens on screen, with labels that fit`, async ({ page }) => {
       await page.setViewportSize(viewport);
       await withBoards(page, lang);
       await openBoard(page, "", `/${lang}/board/`);
       await fromMenu(page, "board.myBoards", lang);
       const list = page.getByRole("dialog", { name: t(lang, "board.myBoards") });
-      const folder = list.getByTitle(t(lang, "board.moreFor", { title: "Training dinsdag" }), { exact: true });
-      await expect(folder).toBeInViewport({ ratio: 1 });
-      await folder.click();
-      for (const key of ["board.shareFolder", "board.duplicateFolder"] as const) {
-        await expect(list.getByRole("button", { name: t(lang, key), exact: true })).toBeInViewport({ ratio: 1 });
-      }
-      await folder.click();
-      // The first board in the folder: Move down, no Move up.
       const board = list.getByTitle(t(lang, "board.moreFor", { title: "Kruising MO–LO" }), { exact: true });
       await board.click();
-      const down = list.getByRole("button", { name: t(lang, "board.moveDown"), exact: true });
-      await down.scrollIntoViewIfNeeded();
-      await expect(down).toBeInViewport({ ratio: 1 });
-      await expect(list.getByRole("button", { name: t(lang, "board.moveUp"), exact: true })).toHaveCount(0);
+      for (const key of ["board.duplicate", "board.delete"] as const) {
+        const button = list.getByRole("button", { name: t(lang, key), exact: true });
+        await button.scrollIntoViewIfNeeded();
+        await expect(button).toBeInViewport({ ratio: 1 });
+      }
       const cut = await list
-        .locator(":is(h3, .actions-panel button)")
+        .locator(".actions-panel button")
         .evaluateAll((els) => els.filter((e) => e.clientWidth > 1 && e.scrollWidth > e.clientWidth).map((e) => e.textContent));
       expect(cut).toEqual([]);
       expect(await list.evaluate((d) => d.scrollWidth - d.clientWidth)).toBe(0);
@@ -503,39 +495,23 @@ for (const lang of ["en", "nl"]) {
   }
 }
 
-// After Save to My boards, the notice offers the board's folder: Add to the latest folder (its name
-// may end in an ellipsis), New folder and ×, each whole on screen and big enough (t6-korter-a).
+// After Save to My boards, the notice and its × are whole on screen and big enough.
 for (const lang of ["en", "nl"]) {
   for (const [name, viewport] of [
     ["portrait, 320 px wide", { width: 320, height: 568 }],
     ["landscape, 320 px high", { width: 568, height: 320 }],
   ] as const) {
-    test(`${lang}, ${name}: the notice after saving fits, with a folder name of ${MAX_FOLDER} characters`, async ({ page }) => {
+    test(`${lang}, ${name}: the notice after saving fits`, async ({ page }) => {
       await page.setViewportSize(viewport);
-      const folder = "Training dinsdag 4 november, C1 en C2 in de grote zaal".slice(0, MAX_FOLDER);
-      await page.goto(`/${lang}/`);
-      const entry = { id: "lastweek", board: { ...defaultBoardFor(lang), title: "Warm-up" }, folder, at: 1000 };
-      await page.evaluate(([key, value]) => localStorage.setItem(key, value), [STORE_KEY, JSON.stringify({ current: null, boards: [entry] })] as const);
       const board = defaultBoardFor(lang);
       board.title = "Kruising";
       await openBoard(page, `#t=${await encode(board)}`, `/${lang}/board/`);
       await fromMenu(page, "board.save", lang);
       const notice = page.getByRole("status");
-      const buttons = [
-        notice.getByRole("button", { name: t(lang, "board.toFolder").replace("{folder}", folder), exact: true }),
-        notice.getByRole("button", { name: t(lang, "board.newFolder"), exact: true }),
-        notice.getByRole("button", { name: t(lang, "board.dismiss"), exact: true }),
-      ];
-      for (const button of buttons) {
-        await expect(button).toBeInViewport({ ratio: 1 });
-        expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
-      }
-      // Only the folder's name may end in an ellipsis.
-      expect(await buttons[1]!.evaluate((b) => b.scrollWidth - b.clientWidth)).toBe(0);
-      await buttons[1]!.click();
-      const field = notice.getByRole("textbox", { name: t(lang, "board.folderName") });
-      await expect(field).toBeInViewport({ ratio: 1 });
-      expect((await field.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
+      await expect(notice).toContainText(t(lang, "board.saved"));
+      const dismiss = notice.getByRole("button", { name: t(lang, "board.dismiss"), exact: true });
+      await expect(dismiss).toBeInViewport({ ratio: 1 });
+      expect((await dismiss.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
       await expectEverythingOnScreen(page);
     });
   }
@@ -778,17 +754,14 @@ for (const { name, orientation, size, path } of STAY_PUT) {
 }
 
 // Finding 17: the ⋯ menu of a row in My boards opened downward, so on an iPhone 15 the menu of a
-// bottom row ended below the screen, with New folder and the folders out of reach. With a folder
-// above the boards without one, the bottom row's menu now opens upward, whole on screen.
+// bottom row ended below the screen, out of reach. The bottom row's menu now opens upward, whole
+// on screen.
 for (const lang of ["en", "nl"]) {
   test(`${lang}, 390×659: the ⋯ menu of the bottom row in My boards is whole on screen`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 659 });
     await page.goto(`/${lang}/`);
     const board = (title: string) => ({ ...defaultBoardFor(lang), title });
-    const boards = [
-      { id: "f1", board: board("Warm-up"), folder: "Training", at: 9000 },
-      ...[1, 2, 3, 4, 5, 6].map((n) => ({ id: `b${n}`, board: board(`Board ${n}`), at: 8000 - n })),
-    ];
+    const boards = [1, 2, 3, 4, 5, 6, 7].map((n) => ({ id: `b${n}`, board: board(`Board ${n}`), at: 8000 - n }));
     await page.evaluate(([key, value]) => localStorage.setItem(key, value), [STORE_KEY, JSON.stringify({ current: null, boards })] as const);
     await openBoard(page, "", `/${lang}/board/`);
     await fromMenu(page, "board.myBoards", lang);
@@ -809,7 +782,7 @@ for (const lang of ["en", "nl"]) {
     await expect(bottom.locator("summary")).toBeInViewport({ ratio: 1 });
     await bottom.locator("summary").click();
     const panel = bottom.locator(".actions-panel");
-    await expect(panel.getByRole("button", { name: t(lang, "board.newFolder"), exact: true })).toBeVisible();
+    await expect(panel.getByRole("button", { name: t(lang, "board.delete"), exact: true })).toBeVisible();
     await expect(panel).toBeInViewport({ ratio: 1 });
     // Not under the sticky bar with the heading either.
     const bar = (await dialog.locator(".boards-bar").boundingBox())!;

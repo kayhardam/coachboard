@@ -638,7 +638,7 @@
   gap: 4px;
   padding-block: 8px;
 }
-:is(.editor, .boards) .notice :is(input, textarea) {
+:is(.editor, .boards) .notice input {
   width: 100%;
   min-width: 0;
   padding: 6px 8px;
@@ -646,9 +646,6 @@
   border-radius: 4px;
   font: inherit;
   font-size: 0.8125rem;
-}
-:is(.editor, .boards) .notice textarea {
-  resize: none;
 }
 
 .qr {
@@ -708,33 +705,6 @@
   font-weight: 700;
   text-decoration: underline;
   cursor: pointer;
-}
-
-/* After Save to My boards: its folder to pick. A long folder name ends in an ellipsis. */
-:is(.editor, .boards) .notice.filing {
-  flex-wrap: wrap;
-  row-gap: 0;
-}
-:is(.editor, .boards) .notice.filing span {
-  flex: 1 1 calc(100% - var(--tap) - 8px);
-}
-/* × beside "Saved", the folders on the line below it. */
-:is(.editor, .boards) .notice.filing .dismiss {
-  order: 1;
-}
-:is(.editor, .boards) .notice.filing .action {
-  order: 2;
-  max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-/* 16 px, or iOS zooms in on the field. */
-:is(.editor, .boards) .notice.filing input {
-  flex: 1 1 12em;
-  width: auto;
-  min-height: var(--tap);
-  font-size: 1rem;
 }
 
 /* ===== My boards: over the board, the whole screen on a phone and a panel on the right when wide. ===== */
@@ -814,61 +784,11 @@
   margin-top: 16px;
   color: var(--color-text-muted);
 }
-/* A folder's name, and on the right ⋯ for the whole folder, as for a board. */
-.boards .folder {
-  position: relative;
-  margin: 16px 0 4px;
-  padding-right: var(--tap);
-}
-.boards .folder:has(.actions[open]) {
-  z-index: 4;
-}
-.boards h3 {
-  display: flex;
-  align-items: center;
-  min-height: var(--tap);
-  margin: 0;
-  color: var(--color-text-muted);
-  font-size: 0.9375rem;
-  font-weight: 600;
-}
-.boards h3 button {
-  display: flex;
-  min-width: 0;
-  align-items: center;
-  gap: 8px;
-  min-height: var(--tap);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-text);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-.boards h3 button svg {
-  color: var(--color-accent-dark);
-}
-.boards h3 span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.boards input {
-  width: 100%;
-  min-height: var(--tap);
-  padding: 0 10px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-  color: var(--color-text);
-  font: inherit;
-}
-
 /* A row per board: a small drawing, its title and date, and ⋯ on the right. */
 .boards ul {
   display: grid;
   gap: 6px;
-  margin: 0;
+  margin: 16px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -976,18 +896,7 @@
 .boards .actions-panel button:hover {
   background: var(--color-bg-soft);
 }
-.boards .actions-panel [aria-pressed="true"] {
-  color: var(--color-accent-dark);
-  font-weight: 700;
-}
-.boards .actions-panel p {
-  margin: 4px 12px 0;
-  padding-top: 6px;
-  border-top: 1px solid var(--color-border);
-  color: var(--color-text-muted);
-  font-size: 0.8125rem;
-}
-/* Delete last, after the folders, set apart. */
+/* Delete last, set apart. */
 .boards .actions-panel .delete-board {
   margin-top: 4px;
   border-top: 1px solid var(--color-border);

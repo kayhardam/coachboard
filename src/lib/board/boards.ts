@@ -6,8 +6,8 @@
 // that is), not when it opens: a received link, a tactic or a new board stays
 // out until you change it, or until you save it from More.
 //
-// The order of the list is the order within a folder: a training's boards in
-// the order you run them. Folders, and the boards without one, show by date.
+// The list shows the most recently changed board first. There are no folders:
+// a board saved in one before December 2026 reads as a board without one.
 
 import { decode, encode, MAX_TITLE, sameBoard, toBoard, unescapeLink, type Board } from "./format";
 
@@ -15,7 +15,6 @@ import { decode, encode, MAX_TITLE, sameBoard, toBoard, unescapeLink, type Board
 export interface Saved {
   id: string;
   board: Board;
-  folder?: string;
   at: number;
 }
 
@@ -36,7 +35,6 @@ export interface Store {
 export const STORE_KEY = "coachboard.boards";
 /** The one board versions before My boards kept. It stays, so a rollback still finds it. */
 export const OLD_KEY = "coachboard.board";
-export const MAX_FOLDER = 40;
 
 type Storage = Pick<globalThis.Storage, "getItem" | "setItem">;
 
@@ -83,7 +81,7 @@ export function read(storage: Storage): Store {
         }
         return;
       }
-      boards.push(typeof s.folder === "string" && s.folder ? { id: s.id, board, folder: s.folder, at: s.at } : { id: s.id, board, at: s.at });
+      boards.push({ id: s.id, board, at: s.at });
     });
     const store: Store = { current: typeof data.current === "string" ? data.current : null, boards };
     return kept.length ? { ...store, kept } : store;
@@ -118,13 +116,10 @@ export function update(storage: Storage, change: (store: Store) => Store): Store
 
 /**
  * Saves one board under `id` and, with `open`, makes it the board last
- * opened. Only that board changes; it keeps its folder. A new board goes first.
+ * opened. Only that board changes. A new board goes first.
  */
 export function saveBoard(storage: Storage, id: string, board: Board, open = true, at = Date.now()): Store {
-  return update(storage, ({ current, boards }) => {
-    const folder = boards.find((s) => s.id === id)?.folder;
-    return { current: open ? id : current, boards: put(boards, folder ? { id, board, folder, at } : { id, board, at }) };
-  });
+  return update(storage, ({ current, boards }) => ({ current: open ? id : current, boards: put(boards, { id, board, at }) }));
 }
 
 /** Deletes one board (see update()). */
@@ -147,36 +142,8 @@ export function restore(boards: Saved[], entry: Saved, index: number): Saved[] {
   return [...rest.slice(0, index), entry, ...rest.slice(index)];
 }
 
-/** The list with `entry` right after the board `id`: a copy goes under its original. */
-export function putAfter(boards: Saved[], id: string, entry: Saved): Saved[] {
-  const i = boards.findIndex((s) => s.id === id);
-  return restore(boards, entry, i < 0 ? 0 : i + 1);
-}
-
-/**
- * The board `id` swapped with the one above it in its folder (`by` -1) or
- * below it (1); the list as it is when there is none, or when the board is
- * gone (deleted in another tab).
- */
-export function shift(boards: Saved[], id: string, by: -1 | 1): Saved[] {
-  const i = boards.findIndex((s) => s.id === id);
-  if (i < 0) return boards;
-  const others = boards.map((s, j) => j).filter((j) => j !== i && boards[j]!.folder === boards[i]?.folder);
-  const j = by < 0 ? others.filter((j) => j < i).at(-1) : others.find((j) => j > i);
-  if (j === undefined) return boards;
-  const list = boards.slice();
-  [list[i], list[j]] = [list[j]!, list[i]!];
-  return list;
-}
-
-/** The boards in `folder` in their order, or those without one (undefined). */
-export const inFolder = (boards: Saved[], folder: string | undefined) => boards.filter((s) => s.folder === folder);
-
 /** The boards with the most recently changed first. */
 export const byDate = (boards: Saved[]) => boards.slice().sort((a, b) => b.at - a.at);
-
-/** The folders in use, the one with the most recently changed board first. */
-export const folders = (boards: Saved[]) => [...new Set(byDate(boards).flatMap((s) => (s.folder ? [s.folder] : [])))];
 
 /**
  * A copy of `s` under a new id, its title followed by `suffix` (" (copy)"),
@@ -187,67 +154,6 @@ export function copyOf(s: Saved, suffix: string, at = Date.now()): Saved {
   const board = structuredClone(s.board);
   if (board.title) board.title = board.title.slice(0, MAX_TITLE - suffix.length).trimEnd() + suffix;
   return { ...s, id: newId(), board, at };
-}
-
-/** A folder name: one line, trimmed, at most MAX_FOLDER characters; empty for none. */
-const folderName = (folder: string) => folder.replace(/[\0-\x1f\x7f]/g, " ").trim().slice(0, MAX_FOLDER).trimEnd();
-
-/** `s` in `folder` (see folderName()); none when empty. */
-export function withFolder(s: Saved, folder: string): Saved {
-  const name = folderName(folder);
-  const { folder: _, ...rest } = s;
-  return name ? { ...rest, folder: name } : rest;
-}
-
-/**
- * The boards `moved` (in their order) put last in the list: in a folder they
- * now show at its bottom. The others keep their order.
- */
-const toEnd = (boards: Saved[], moved: Saved[]) => [...boards.filter((s) => !moved.some((m) => m.id === s.id)), ...moved];
-
-/** The board `id` in `folder`: a board that changes folder goes to its bottom. */
-export function toFolder(boards: Saved[], id: string, folder: string): Saved[] {
-  const s = boards.find((b) => b.id === id);
-  if (!s) return boards;
-  const next = withFolder(s, folder);
-  return next.folder === s.folder ? boards : toEnd(boards, [next]);
-}
-
-/**
- * Every board in folder `from` moved to `to`: a folder's new name. A folder
- * is its name, so a name already in use joins that folder, its boards at
- * the bottom.
- */
-export function renameFolder(boards: Saved[], from: string, to: string): Saved[] {
-  const name = folderName(to);
-  const moved = inFolder(boards, from).map((s) => withFolder(s, name));
-  const joins = name !== from && boards.some((s) => s.folder === name);
-  const renamed = boards.map((s) => moved.find((m) => m.id === s.id) ?? s);
-  return joins ? toEnd(renamed, moved) : renamed;
-}
-
-/**
- * `name` with `suffix` (" (copy)"), or with `numbered` (" (copy {n})") from 2
- * on, whichever is first not in `taken`; the name cut short before it, so
- * the whole stays within MAX_FOLDER.
- */
-export function uniqueName(name: string, taken: string[], suffix: string, numbered: string): string {
-  for (let n = 1; ; n++) {
-    const end = n === 1 ? suffix : numbered.replace("{n}", String(n));
-    const next = name.slice(0, MAX_FOLDER - end.length).trimEnd() + end;
-    if (!taken.includes(next)) return next;
-  }
-}
-
-/**
- * A copy of folder `from`: each of its boards under a new id, in the same
- * order and with the same title, dated `at`, in a folder of its own named
- * as uniqueName() gives; last in the list.
- */
-export function copyFolder(boards: Saved[], from: string, suffix: string, numbered: string, at = Date.now()) {
-  const name = uniqueName(from, folders(boards), suffix, numbered);
-  const copies = inFolder(boards, from).map((s) => ({ id: newId(), board: structuredClone(s.board), folder: name, at }));
-  return { name, boards: [...boards, ...copies] };
 }
 
 // ===== The default lineup, untouched =====
@@ -290,38 +196,31 @@ async function boardIn(link: string): Promise<Board | null> {
 }
 
 /**
- * Export all boards: one file with each board as its link, and only its
- * folder and date around it, so no second format comes along. The file is a
- * contract like the link: what is exported now must import forever
- * (fixtures/export/export-1.json).
+ * Export all boards: one file with each board as its link, and only its date
+ * around it, so no second format comes along. The file is a contract like the
+ * link: what is exported now must import forever (fixtures/export/export-1.json).
+ * Files from before December 2026 can hold a `folder` too; import passes over it.
  */
 export interface ExportFile {
   coachboard: 1;
-  boards: { link: string; folder?: string; at: string }[];
+  boards: { link: string; at: string }[];
 }
 
-/**
- * The export of `boards`, in the order of the list, so a folder imports in
- * its order; `base` is the board's URL up to the link (…/board/#t=).
- */
+/** The export of `boards`, in the order of the list; `base` is the board's URL up to the link (…/board/#t=). */
 export async function exportFile(boards: Saved[], base: string): Promise<string> {
   const file: ExportFile = {
     coachboard: 1,
     boards: await Promise.all(
-      boards.map(async (s) => ({
-        link: base + (await encode(s.board)),
-        ...(s.folder ? { folder: s.folder } : {}),
-        at: new Date(s.at).toISOString(),
-      })),
+      boards.map(async (s) => ({ link: base + (await encode(s.board)), at: new Date(s.at).toISOString() })),
     ),
   };
   return JSON.stringify(file, null, 1);
 }
 
 /**
- * The boards in an export file, each under a new id, with its folder and its
- * date (or `now` without one). A link reads with or without the URL before
- * it; what doesn't read is left out, and a file that isn't one gives none.
+ * The boards in an export file, each under a new id, with its date (or `now`
+ * without one). A link reads with or without the URL before it; what doesn't
+ * read is left out, and a file that isn't one gives none.
  */
 export async function importFile(text: string, now = Date.now()): Promise<Saved[]> {
   let list: unknown;
@@ -332,45 +231,30 @@ export async function importFile(text: string, now = Date.now()): Promise<Saved[
   }
   if (!Array.isArray(list)) return [];
   const read = await Promise.all(
-    list.map(async (entry: { link?: unknown; folder?: unknown; at?: unknown } | null) => {
+    list.map(async (entry: { link?: unknown; at?: unknown } | null) => {
       if (typeof entry?.link !== "string") return [];
       const board = await boardIn(entry.link.replace(/^[^#]*#t=/, ""));
       if (!board) return [];
       const at = typeof entry.at === "string" ? Date.parse(entry.at) : NaN;
-      return [withFolder({ id: newId(), board, at: at > 0 ? at : now }, typeof entry.folder === "string" ? entry.folder : "")];
+      return [{ id: newId(), board, at: at > 0 ? at : now }];
     }),
   );
   return read.flat();
 }
 
-/**
- * The boards of `found` that draw like no board in the same folder, in
- * `boards` nor earlier in `found`: the boards of a copied folder come
- * along. The boards without a folder count as one folder.
- */
+/** The boards of `found` that draw like no board in `boards` nor earlier in `found`: the same file twice adds nothing. */
 export function newOnly(boards: Saved[], found: Saved[]): Saved[] {
   const have = boards.slice();
-  return found.filter((s) => !have.some((h) => h.folder === s.folder && sameBoard(h.board, s.board)) && have.push(s));
+  return found.filter((s) => !have.some((h) => sameBoard(h.board, s.board)) && have.push(s));
 }
 
-/** `boards` with the new boards of `found` (newOnly()) last, in the file's order: in a folder that exists they go to its bottom. */
+/** `boards` with the new boards of `found` (newOnly()) last, in the file's order. */
 export function addImported(boards: Saved[], found: Saved[]) {
   const added = newOnly(boards, found);
   return { added, boards: [...boards, ...added] };
 }
 
-/**
- * Share folder's message: the folder's name, then each board's title and its
- * link. Once sent it sits in team chats, so what is sent now must read forever
- * (readMessage(), fixtures/message/). `base` is the URL up to the link
- * (…/board/link/#t=), `untitled` the title of a board without one.
- */
-export async function folderMessage(folder: string, boards: Saved[], base: string, untitled: string): Promise<string> {
-  const blocks = await Promise.all(boards.map(async (s) => `${s.board.title ?? untitled}\n${base}${await encode(s.board)}`));
-  return [folder, ...blocks].join("\n\n");
-}
-
-/** What a chat app can do to a message without changing its form: line endings, spaces at a line's ends, hard spaces, invisible marks. */
+/** What a chat app can do to a text without changing it: line endings, spaces at a line's ends, hard spaces, invisible marks. */
 const normalized = (text: string) =>
   text
     .replace(/\r\n?|\u2028|\u2029/g, "\n")
@@ -378,16 +262,6 @@ const normalized = (text: string) =>
     .replace(/[\u200b\u200e\u200f\u2060\ufeff]/g, "")
     .replace(/^[ \t]+|[ \t]+$/gm, "")
     .trim();
-
-/** The folder's name if a (normalized) message has the form of folderMessage(): anything else is loose links. */
-function folderOf(text: string): string | undefined {
-  const [name, ...blocks] = text.split(/\n{2,}/);
-  const isBlock = (block: string) => {
-    const lines = block.split("\n");
-    return lines.length === 2 && !lines[0]!.includes("#t=") && /^\S*#t=\S+$/.test(lines[1]!);
-  };
-  return name && !/\n|#t=/.test(name) && blocks.length && blocks.every(isBlock) ? name : undefined;
-}
 
 /**
  * The board in a link as it stands in a text. It reads as it is first, so a
@@ -405,13 +279,10 @@ async function readLink(link: string): Promise<Board | null> {
 /**
  * Open a link: every link in a pasted text, as a board under a new id, in
  * order; `links` counts them all, so links minus boards didn't read. A message
- * of Share folder comes back as its folder.
+ * of Share folder, sent before December 2026, gives its boards as loose boards.
  */
-export async function readMessage(text: string, now = Date.now()): Promise<{ boards: Saved[]; links: number; folder?: string }> {
-  const clean = normalized(text);
-  const links = [...clean.matchAll(/#t=(\S+)/g)].map((m) => m[1]!);
-  const folder = folderName(folderOf(clean) ?? "");
+export async function readMessage(text: string, now = Date.now()): Promise<{ boards: Saved[]; links: number }> {
+  const links = [...normalized(text).matchAll(/#t=(\S+)/g)].map((m) => m[1]!);
   const read = await Promise.all(links.map(readLink));
-  const boards = read.flatMap((board) => (board ? [withFolder({ id: newId(), board, at: now }, folder)] : []));
-  return { boards, links: links.length, ...(folder ? { folder } : {}) };
+  return { boards: read.flatMap((board) => (board ? [{ id: newId(), board, at: now }] : [])), links: links.length };
 }
