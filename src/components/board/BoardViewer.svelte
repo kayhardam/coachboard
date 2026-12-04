@@ -317,9 +317,9 @@
         <svg viewBox="0 0 24 24" aria-hidden="true">
           {#if item === "attack" || item === "defense" || item === "passer"}
             <!-- The colours of Court.svelte. -->
-            <circle cx="12" cy="12" r="7" fill={item === "attack" ? "#15803d" : item === "defense" ? "#0f172a" : "#2563eb"} stroke="none" />
+            <circle cx="12" cy="12" r="7" fill={item === "attack" ? "#002395" : item === "defense" ? "#c8102e" : "#5c6170"} stroke="none" />
           {:else if item === "cone"}
-            <path d="M12 5 19 18H5z" fill="#dc2626" stroke="none" />
+            <path d="M12 5 19 18H5z" fill="#9aa2b4" stroke="#4a4f60" stroke-width="1.5" stroke-linejoin="round" />
           {:else}
             <path d={icons[item]} stroke-dasharray={item === "pass" || item === "bounce" ? "3 3" : undefined} />
           {/if}

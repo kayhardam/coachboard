@@ -35,20 +35,24 @@
   const goals = $derived(board.court === "full" ? [0, 400] : [0]);
   const viewBox = $derived(`-8 -14 ${COURT_WIDTH + 16} ${length + 14 + (length === 400 ? 14 : 8)}`);
 
+  // The palette of tokens.css, as SVG attributes so courtPng() can render them.
+  // Attack royal blue, defense red (Kay, December 2026): the two teams differ
+  // in hue, also for colour-blind players. BoardEditor.css, BoardViewer.svelte
+  // and BoardViewer.css repeat the team colours.
   const colors = {
-    court: "#f1f5f9",
-    area: "#dbe4ee",
-    line: "#64748b",
-    ink: "#0f172a",
-    attack: "#15803d",
-    defence: "#0f172a",
-    passer: "#2563eb",
+    court: "#f4f4f6",
+    area: "#e1e3e8",
+    line: "#5c6170",
+    ink: "#1e2235",
+    attack: "#002395",
+    defence: "#c8102e",
+    passer: "#5c6170",
     ball: "#f59e0b",
-    cone: "#dc2626",
-    coneEdge: "#7f1d1d",
+    cone: "#9aa2b4",
+    coneEdge: "#4a4f60",
     ballEdge: "#78350f",
-    select: "#16a34a",
-    trail: "#94a3b8",
+    select: "#002395",
+    trail: "#9aa2b4",
   };
 
   /** Stop an arrow short when it ends on a player, so its head stays visible. */

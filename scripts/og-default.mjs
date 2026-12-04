@@ -51,8 +51,8 @@ if (!text) {
 const WIDTH = 1200;
 const HEIGHT = 630;
 const white = "#ffffff"; // OG_BACKGROUND in src/components/board/courtPng.ts
-const ink = "#0f172a";
-const green = "#15803d"; // the attack's colour on the court, --color-accent-dark
+const ink = "#1e2235"; // --color-primary
+const blue = "#002395"; // the attack's colour on the court, --color-accent
 const font = `font-family="Helvetica, Arial, sans-serif" font-weight="700"`;
 
 /**
@@ -175,7 +175,7 @@ async function sentence(layout, lines, side) {
 /** The brand mark from public/favicon.svg, with "Coachboard" beside it, centred on the mark. */
 async function logo() {
   const mark = `<svg x="${LOGO.x}" y="${LOGO.y}" width="${LOGO.size}" height="${LOGO.size}" viewBox="0 0 32 32">
-    <rect width="32" height="32" rx="7" fill="#16a34a"/>
+    <rect width="32" height="32" rx="7" fill="${blue}"/>
     <path d="M5 3h14v18H5zM9 3v3h6V3" transform="translate(4 4)" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>`;
   const { left } = await measure("Coachboard", LOGO.text);
@@ -184,7 +184,7 @@ async function logo() {
   return `${mark}<text x="${x}" y="${baseline}" ${font} font-size="${LOGO.text}" fill="${ink}">Coachboard</text>`;
 }
 
-/** Play: a green pill 18 px under the lowest piece of the lineup, centred, with a white triangle and the label of board.play. */
+/** Play: a royal blue pill 18 px under the lowest piece of the lineup, centred, with a white triangle and the label of board.play. */
 async function playButton(layout) {
   const lowest = Math.max(
     ...frame.players.map((p) => p.at[1] + court.PLAYER_R),
@@ -199,7 +199,7 @@ async function playButton(layout) {
   const tx = x + PLAY.pad;
   const textX = tx + triangleWidth + PLAY.gap - label.left;
   const baseline = middle + (await capHeight(PLAY.text)) / 2;
-  return `<rect x="${x}" y="${top}" width="${width}" height="${PLAY.height}" rx="${PLAY.height / 2}" fill="${green}"/>
+  return `<rect x="${x}" y="${top}" width="${width}" height="${PLAY.height}" rx="${PLAY.height / 2}" fill="${blue}"/>
     <path d="M${tx} ${middle - PLAY.triangle / 2}L${tx + triangleWidth} ${middle}L${tx} ${middle + PLAY.triangle / 2}z" fill="${white}"/>
     <text x="${textX}" y="${baseline}" ${font} font-size="${PLAY.text}" fill="${white}">${court.playLabel}</text>`;
 }
